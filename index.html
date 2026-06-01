@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Technical Event Schedule</title>
+    <style>
+        /* CSS will go here */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #0056b3;
+        }
+        .search-container {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-container input {
+            width: 80%;
+            max-width: 400px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        .schedule-container {
+            display: grid;
+            gap: 15px;
+        }
+        .talk-card, .break-card {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 5px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        .talk-card h2 {
+            margin-top: 0;
+            color: #0056b3;
+        }
+        .talk-card .time, .break-card .time {
+            font-weight: bold;
+            color: #555;
+        }
+        .talk-card .speakers {
+            font-style: italic;
+            color: #666;
+        }
+        .talk-card .category {
+            font-size: 0.9em;
+            color: #007bff;
+            margin-top: 5px;
+        }
+        .talk-card .description {
+            margin-top: 10px;
+            line-height: 1.5;
+        }
+        .break-card {
+            background-color: #ffeeba;
+            border-color: #ffc107;
+            text-align: center;
+            font-weight: bold;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Technical Event Schedule</h1>
+
+        <div class="search-container">
+            <input type="text" id="categorySearch" placeholder="Search by category (e.g., AI, Web, Cloud)">
+        </div>
+
+        <div id="schedule" class="schedule-container">
+            <!-- Schedule will be rendered here by JavaScript -->
+        </div>
+    </div>
+
+    <script>
+        const initialTalks = [
+            {
+                id: 't1',
+                title: 'Introduction to AI in Modern Applications',
+                speakers: ['Alice Johnson'],
+                category: ['AI', 'Machine Learning'],
+                duration: 60, // minutes
+                description: 'An overview of how AI is transforming various industries and practical applications.'
+            },
+            {
+                id: 't2',
+                title: 'Building Scalable Web Services with Node.js',
+                speakers: ['Bob Williams', 'Charlie Davis'],
+                category: ['Web Development', 'Backend', 'Node.js'],
+                duration: 60,
+                description: 'Dive deep into building high-performance and scalable APIs using Node.js and Express.'
+            },
+            {
+                id: 't3',
+                title: 'Cloud Computing Fundamentals for Developers',
+                speakers: ['Diana Miller'],
+                category: ['Cloud', 'Infrastructure'],
+                duration: 60,
+                description: 'Understand the core concepts of cloud computing and how to leverage them for your projects.'
+            },
+            {
+                id: 't4',
+                title: 'Advanced JavaScript Techniques',
+                speakers: ['Eve Brown'],
+                category: ['Web Development', 'Frontend', 'JavaScript'],
+                duration: 60,
+                description: 'Explore advanced patterns and features in JavaScript to write more efficient and maintainable code.'
+            },
+            {
+                id: 't5',
+                title: 'Data Science with Python: A Practical Approach',
+                speakers: ['Frank White'],
+                category: ['Data Science', 'Python'],
+                duration: 60,
+                description: 'A hands-on session on using Python for data analysis, visualization, and predictive modeling.'
+            },
+            {
+                id: 't6',
+                title: 'DevOps Best Practices for Continuous Delivery',
+                speakers: ['Grace Taylor', 'Henry Green'],
+                category: ['DevOps', 'CI/CD'],
+                duration: 60,
+                description: 'Learn how to implement effective DevOps strategies to streamline your software delivery pipeline.'
+            }
+        ];
+
+        function calculateSchedule(talks, startTimeStr = '10:00 AM') {
+            const schedule = [];
+            let currentTime = new Date();
+            const [hours, minutes, ampm] = startTimeStr.match(/(\d+):(\d+)\s*(AM|PM)/).slice(1);
+            currentTime.setHours(parseInt(hours) + (ampm === 'PM' && hours !== '12' ? 12 : 0) % 24);
+            currentTime.setMinutes(parseInt(minutes));
+            currentTime.setSeconds(0);
+            currentTime.setMilliseconds(0);
+
+            const transitionDuration = 10; // minutes
+            const lunchDuration = 60; // minutes
+            const talksBeforeLunch = 3; // Lunch will be after the 3rd talk
+
+            for (let i = 0; i < talks.length; i++) {
+                const talk = { ...talks[i] }; // Create a copy to avoid modifying original
+
+                // Format start time
+                talk.startTime = currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                // Calculate end time
+                currentTime.setMinutes(currentTime.getMinutes() + talk.duration);
+                talk.endTime = currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                schedule.push(talk);
+
+                // Add transition after each talk, except the last one
+                if (i < talks.length - 1) {
+                    const transitionEndTime = new Date(currentTime);
+                    transitionEndTime.setMinutes(currentTime.getMinutes() + transitionDuration);
+                    schedule.push({
+                        id: `transition-${i + 1}`,
+                        type: 'break',
+                        title: 'Transition Break',
+                        startTime: currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        endTime: transitionEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        duration: transitionDuration,
+                        description: 'Time to switch rooms or grab a coffee.'
+                    });
+                    currentTime = transitionEndTime;
+                }
+
+                // Add lunch break after a certain number of talks
+                if (i === talksBeforeLunch - 1) { // After the 3rd talk
+                    const lunchEndTime = new Date(currentTime);
+                    lunchEndTime.setMinutes(currentTime.getMinutes() + lunchDuration);
+                    schedule.push({
+                        id: 'lunch',
+                        type: 'break',
+                        title: 'Lunch Break',
+                        startTime: currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        endTime: lunchEndTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                        duration: lunchDuration,
+                        description: 'Enjoy your meal!'
+                    });
+                    currentTime = lunchEndTime;
+                }
+            }
+            return schedule;
+        }
+
+        let fullSchedule = calculateSchedule(initialTalks);
+
+        function renderSchedule(scheduleToRender) {
+            const scheduleContainer = document.getElementById('schedule');
+            scheduleContainer.innerHTML = ''; // Clear previous schedule
+
+            scheduleToRender.forEach(item => {
+                const card = document.createElement('div');
+                if (item.type === 'break') {
+                    card.className = 'break-card';
+                    card.innerHTML = `
+                        <div class="time">${item.startTime} - ${item.endTime}</div>
+                        <h2>${item.title}</h2>
+                        <p>${item.description}</p>
+                    `;
+                } else {
+                    card.className = 'talk-card';
+                    card.innerHTML = `
+                        <div class="time">${item.startTime} - ${item.endTime}</div>
+                        <h2>${item.title}</h2>
+                        <p class="speakers">Speakers: ${item.speakers.join(', ')}</p>
+                        <p class="category">Categories: ${item.category.join(', ')}</p>
+                        <p class="description">${item.description}</p>
+                    `;
+                }
+                scheduleContainer.appendChild(card);
+            });
+        }
+
+        // Initial render
+        renderSchedule(fullSchedule);
+
+        // Search functionality
+        const categorySearchInput = document.getElementById('categorySearch');
+        categorySearchInput.addEventListener('keyup', (event) => {
+            const searchTerm = event.target.value.toLowerCase().trim();
+            if (searchTerm === '') {
+                renderSchedule(fullSchedule); // Show full schedule if search is empty
+                return;
+            }
+
+            const filteredTalks = initialTalks.filter(talk =>
+                talk.category.some(cat => cat.toLowerCase().includes(searchTerm))
+            );
+            // Re-calculate schedule for filtered talks to get correct timings
+            const filteredSchedule = calculateSchedule(filteredTalks);
+            renderSchedule(filteredSchedule);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "theme": "Default",
+    "mcpServers": {
+    "github": {
+      "httpUrl": "https://api.githubcopilot.com/mcp/",
+      "trust": false,
+      "headers": {
+        "Authorization": "Bearer ghp_QNbix1gsVRha2zBCTasz3F3Wfg79EP3K1f1w"
+      }
+    }
+  },
+  
+   "telemetry": {
+    "enabled": true,
+    "target": "gcp",
+    "otlpEndpoint": "http://${EXTERNAL_IP}:4318",
+    "otlpProtocol": "http",
+    "logPrompts": true,
+    "useCollector": true
+  }
+}
